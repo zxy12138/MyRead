@@ -1,0 +1,640 @@
+/* ==========================================================================
+   阅读器：双语对照排版
+   ========================================================================== */
+
+.reader-shell {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  position: relative;
+}
+
+/* ------------------------------ 工具条 ------------------------------ */
+
+.reader-toolbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--toolbar-h);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--bg-titlebar);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+  z-index: 20;
+}
+
+.reader-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.reader-book {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: none;
+  max-width: 34%;
+}
+
+.reader-chapter {
+  font-size: 13px;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.reader-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/**
+ * 翻译按钮 + 箭头菜单：主按钮一键翻译，箭头展开「重新翻译 / 清空本页」。
+ * 两个按钮要贴在一起像一个整体，所以各自的内侧圆角归零。
+ */
+.split-btn {
+  display: flex;
+  align-items: stretch;
+}
+
+.split-btn > .btn:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.split-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  min-width: 26px;
+  padding: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  /* 用一条分隔线代替间距，看起来是一个整块 */
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.22);
+}
+
+.split-arrow[disabled] {
+  opacity: 0.45;
+}
+
+/* 前进/后退，只在浏览模式出现 */
+.nav-arrows {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.nav-arrows[hidden] {
+  display: none;
+}
+
+.nav-arrows .icon-btn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.reader-encoding {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-tertiary);
+  padding: 1px 6px;
+  border-radius: var(--r-xs);
+  background: var(--bg-inset);
+  white-space: nowrap;
+}
+
+.reader-encoding[hidden] {
+  display: none;
+}
+
+/* --------------------------- 浏览模式 --------------------------- */
+
+.browse-pane {
+  flex: 1;
+  min-width: 0;
+  padding-top: var(--toolbar-h);
+  position: relative;
+  /* 书页自带排版，这里只给一层干净的底色 */
+  background: var(--bg-elevated);
+}
+
+.browse-pane[hidden] {
+  display: none;
+}
+
+#book-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  /* 透明网页默认是黑字。用白色托底，已明确指定背景的书页仍沿用原排版。 */
+  background: #fff;
+}
+
+/* ------------------------------ 滚动区 ------------------------------ */
+
+.reader-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-top: var(--toolbar-h);
+  scroll-behavior: smooth;
+}
+
+.reader-paper {
+  max-width: var(--reader-w, 720px);
+  margin: 0 auto;
+  padding: 40px 32px 96px;
+}
+
+/* ------------------------------ 正文 ------------------------------ */
+
+.reader-content {
+  font-family: var(--reader-font, var(--font-read-serif));
+  font-size: var(--reader-size, 17px);
+  line-height: var(--reader-lh, 1.9);
+  color: var(--text-primary);
+  user-select: text;
+  cursor: auto;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  hanging-punctuation: allow-end;
+}
+
+/* 日文需要更好的换行控制 */
+.reader-content:lang(ja) {
+  line-break: strict;
+  word-break: normal;
+}
+
+.reader-content h1,
+.reader-content h2,
+.reader-content h3,
+.reader-content h4 {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+  margin: 2em 0 1em;
+}
+
+.reader-content h1 {
+  font-size: 1.55em;
+  margin-top: 0.4em;
+}
+
+.reader-content h2 {
+  font-size: 1.28em;
+}
+
+.reader-content h3 {
+  font-size: 1.1em;
+}
+
+.reader-content hr {
+  border: 0;
+  height: 1px;
+  background: var(--border);
+  margin: 2.4em auto;
+  width: 60%;
+}
+
+/* ---------------------------- 段落对照 ---------------------------- */
+
+.seg {
+  margin: 0 0 1.55em;
+  position: relative;
+  transition: background var(--dur-2) var(--ease);
+}
+
+.seg:last-child {
+  margin-bottom: 0;
+}
+
+.seg-src,
+.seg-dst {
+  margin: 0;
+  text-indent: 0;
+}
+
+/* 原文：次级色、略小、行距紧，安静地待在下面/上面 */
+.seg-src {
+  font-size: 0.86em;
+  line-height: 1.72;
+  color: var(--text-tertiary);
+  transition: color var(--dur-2) var(--ease), opacity var(--dur-2) var(--ease);
+}
+
+.seg-dst {
+  font-size: 1em;
+  line-height: inherit;
+  color: var(--tr-color-light, var(--text-primary));
+  white-space: pre-line;
+  margin-top: 0.42em;
+}
+
+:root[data-theme="dark"] .seg-dst {
+  color: var(--tr-color-dark, var(--text-primary));
+}
+
+.tr-preview-cell.is-light .tr-preview-dst { color: var(--tr-color-light, #1d1d1f); }
+.tr-preview-cell.is-dark .tr-preview-dst { color: var(--tr-color-dark, #fff); }
+
+.seg-src img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* 段落编号（调试/定位用，默认隐藏） */
+.seg-no {
+  display: none;
+}
+
+/* ---- 显示模式 ---- */
+
+/* 原文模式：只留原文，且颜色提到正文级 */
+.reader-content[data-display="original"] .seg-dst {
+  display: none;
+}
+
+.reader-content[data-display="original"] .seg-src {
+  font-size: 1em;
+  color: var(--text-primary);
+  line-height: inherit;
+}
+
+/* 对照模式 */
+.reader-content[data-display="dual"] .seg-src,
+.reader-content[data-display="dual"] .seg-dst {
+  display: block;
+}
+
+/* 译文模式：只留译文，原文当作可选的呼吸感留白 */
+.reader-content[data-display="translation"] .seg-src {
+  display: none;
+}
+
+/* 已译的混排段只隐藏文字，保留文中的插图及缩放。 */
+.reader-content[data-display="translation"] .seg:not(.is-untranslated) .seg-src:has(img) {
+  display: block;
+  font-size: 0;
+  line-height: 0;
+}
+
+.reader-content[data-display="translation"] .seg-dst {
+  margin-top: 0;
+}
+
+/* 纯译文模式下若该段还没译，回退显示原文，不能让读者看到空白 */
+.reader-content[data-display="translation"] .seg.is-untranslated .seg-src {
+  display: block;
+  font-size: 1em;
+  color: var(--text-primary);
+}
+
+.reader-content .seg-dst[data-state="partial"] {
+  opacity: 0.8;
+}
+
+.reader-content[data-display="translation"] .seg.is-untranslated .seg-dst:not([data-state="partial"]) {
+  display: none;
+}
+
+/* 对照模式下未译段落的骨架 */
+.seg-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 0.5em;
+}
+
+.seg-skeleton i {
+  display: block;
+  height: 0.72em;
+  border-radius: 4px;
+  background: var(--bg-inset);
+  animation: sk-pulse 1.5s var(--ease) infinite;
+}
+
+.seg-skeleton i:nth-child(1) {
+  width: 92%;
+}
+.seg-skeleton i:nth-child(2) {
+  width: 76%;
+  animation-delay: 0.15s;
+}
+
+@keyframes sk-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* 当前朗读/定位的段落 */
+.seg.is-current {
+  background: var(--accent-softer);
+  border-radius: var(--r-sm);
+  box-shadow: 0 0 0 6px var(--accent-softer);
+}
+
+/* ------------------------------ 分页 ------------------------------ */
+
+.reader-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 56px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border);
+}
+
+.pager-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  text-align: left;
+  max-width: 46%;
+  transition: background var(--dur-1) var(--ease);
+}
+
+.pager-btn:hover {
+  background: var(--bg-hover);
+}
+
+.pager-btn.next {
+  text-align: right;
+  margin-left: auto;
+}
+
+.pager-dir {
+  font-size: 11px;
+  color: var(--text-quaternary);
+}
+
+.pager-name {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pager-btn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ------------------------------ 目录 ------------------------------ */
+
+.toc-panel {
+  flex: none;
+  width: 288px;
+  margin-top: var(--toolbar-h);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-sidebar);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-left: 1px solid var(--border);
+  animation: toc-in var(--dur-3) var(--ease-out);
+}
+
+.toc-panel[hidden] {
+  display: none;
+}
+
+@keyframes toc-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.toc-head {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16px 18px 10px;
+}
+
+.toc-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.toc-count {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 10px 20px;
+}
+
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  text-align: left;
+  transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.toc-item:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.toc-item.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.toc-num {
+  flex: none;
+  width: 22px;
+  font-size: 11px;
+  color: var(--text-quaternary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.toc-item.is-active .toc-num {
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.toc-name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toc-dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.toc-dot.is-done {
+  background: var(--success);
+}
+
+/* 目录底部的脚本开关 */
+.toc-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px 2px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.toc-foot input {
+  accent-color: var(--accent);
+  width: 13px;
+  height: 13px;
+}
+
+.toc-foot-hint {
+  flex: none;
+  margin: 0;
+  padding: 4px 18px 14px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-quaternary);
+}
+
+/* --------------------------- 阅读进度 --------------------------- */
+
+.reader-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.reader-progress i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  opacity: 0.55;
+  transition: width var(--dur-1) linear;
+}
+
+/* 读取失败时的说明块 */
+.reader-notice {
+  padding: 22px 24px;
+  border-radius: var(--r-lg);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-sm), inset 0 0 0 0.5px var(--border);
+}
+
+.reader-notice h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.reader-notice p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.reader-notice-hint {
+  margin-top: 12px !important;
+  font-size: 12px !important;
+  color: var(--text-quaternary) !important;
+}
+
+/* 排版弹出面板 */
+.type-pop {
+  position: absolute;
+  top: 44px;
+  right: 104px;
+  width: 248px;
+  padding: 14px;
+  background: var(--bg-elevated);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-lg), inset 0 0 0 0.5px var(--border-strong);
+  z-index: 50;
+  animation: menu-in var(--dur-2) var(--ease-out);
+}
+
+.type-pop[hidden] {
+  display: none;
+}
+
+.type-pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+}
+
+.type-pop-row + .type-pop-row {
+  border-top: 1px solid var(--border);
+}
+
+.type-pop-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}

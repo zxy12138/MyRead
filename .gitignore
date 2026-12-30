@@ -1,0 +1,48 @@
+# Local runtime, dependencies and build output
+node_modules/
+dist/
+release/
+out/
+build/
+coverage/
+.cache/
+*.log
+*.tmp
+*.bak
+*.dmp
+*.zip
+*.exe
+*.lnk
+
+# Private reader data and local books
+data/
+userdata/
+.selftest-data/
+.myread/
+books/
+sample/
+译文/
+backups/
+screenshots/
+library.json
+config.json
+boot-guard.json
+credentials*
+*.bin
+*.sqlite*
+*.db*
+Local State
+
+# Credentials, workstation and editor settings
+.env*
+.npmrc
+*.key
+*.pem
+*.pfx
+*.p12
+*.secrets.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

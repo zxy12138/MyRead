@@ -1,0 +1,20 @@
+{
+  "name": "myread",
+  "productName": "MyRead",
+  "version": "0.1.0",
+  "description": "本地书目录阅读器 · 大模型双语对照翻译",
+  "main": "main/main.js",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node --test ../tools/test-privacy.cjs ../tools/test-stream-reliability.cjs ../tools/test-translation-storage.cjs ../tools/test-translation-ipc.cjs ../tools/test-parser.cjs ../tools/test-encoding.cjs"
+  },
+  "devDependencies": {
+    "electron": "44.4.5"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  }
+}

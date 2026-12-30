@@ -1,0 +1,121 @@
+/* ==========================================================================
+   设计令牌 · Apple 商务风
+   所有颜色/圆角/阴影/字号在这里定义，其它样式文件只引用变量。
+   浅色与深色两套，跟随系统或手动切换。
+   ========================================================================== */
+
+:root {
+  /* 字体 */
+  --font-ui: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-read-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Yu Gothic UI",
+    "Meiryo", system-ui, sans-serif;
+  --font-read-serif: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "Yu Mincho",
+    "Hiragino Mincho ProN", Georgia, "Times New Roman", serif;
+  --font-mono: "SF Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+  /* 圆角：Apple 的窗口内元素普遍偏大 */
+  --r-xs: 5px;
+  --r-sm: 7px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-2xl: 22px;
+  --r-full: 999px;
+
+  /* 尺寸 */
+  --titlebar-h: 52px;
+  --sidebar-w: 232px;
+  --toolbar-h: 48px;
+
+  /* 动效：Apple 的曲线，短促无回弹 */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+  --dur-3: 260ms;
+}
+
+/* ------------------------------- 浅色 ------------------------------- */
+:root,
+:root[data-theme="light"] {
+  --bg-canvas: #f5f5f7;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #fafafc;
+  --bg-sidebar: rgba(246, 246, 248, 0.72);
+  --bg-titlebar: rgba(250, 250, 252, 0.78);
+  --bg-hover: rgba(0, 0, 0, 0.045);
+  --bg-active: rgba(0, 0, 0, 0.075);
+  --bg-inset: rgba(120, 120, 128, 0.08);
+  --bg-overlay: rgba(0, 0, 0, 0.28);
+
+  --text-primary: #1d1d1f;
+  --text-secondary: #6e6e73;
+  --text-tertiary: #86868b;
+  --text-quaternary: #aeaeb2;
+  --text-on-accent: #ffffff;
+
+  --border: rgba(0, 0, 0, 0.085);
+  --border-strong: rgba(0, 0, 0, 0.16);
+
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-pressed: #0062c4;
+  --accent-soft: rgba(0, 113, 227, 0.1);
+  --accent-softer: rgba(0, 113, 227, 0.055);
+
+  --danger: #ff3b30;
+  --danger-hover: #ff5a50;
+  --warning: #ff9500;
+  --success: #34c759;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.05), 0 8px 24px rgba(0, 0, 0, 0.07);
+  --shadow-lg: 0 4px 14px rgba(0, 0, 0, 0.06), 0 18px 52px rgba(0, 0, 0, 0.12);
+  --shadow-cover: 0 1px 2px rgba(0, 0, 0, 0.1), 0 6px 16px rgba(0, 0, 0, 0.12),
+    0 14px 34px rgba(0, 0, 0, 0.08);
+
+  --scrollbar: rgba(0, 0, 0, 0.18);
+  --scrollbar-hover: rgba(0, 0, 0, 0.3);
+}
+
+/* ------------------------------- 深色 ------------------------------- */
+:root[data-theme="dark"] {
+  --bg-canvas: #1c1c1e;
+  --bg-elevated: #2c2c2e;
+  --bg-sunken: #242426;
+  --bg-sidebar: rgba(32, 32, 34, 0.72);
+  --bg-titlebar: rgba(38, 38, 40, 0.78);
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.1);
+  --bg-inset: rgba(120, 120, 128, 0.24);
+  --bg-overlay: rgba(0, 0, 0, 0.5);
+
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1a6;
+  --text-tertiary: #8e8e93;
+  --text-quaternary: #6e6e73;
+  --text-on-accent: #ffffff;
+
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.2);
+
+  --accent: #0a84ff;
+  --accent-hover: #3d9bff;
+  --accent-pressed: #0070e0;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --accent-softer: rgba(10, 132, 255, 0.09);
+
+  --danger: #ff453a;
+  --danger-hover: #ff6961;
+  --warning: #ffd60a;
+  --success: #30d158;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.34), 0 10px 30px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 6px 20px rgba(0, 0, 0, 0.4), 0 20px 60px rgba(0, 0, 0, 0.45);
+  --shadow-cover: 0 1px 3px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.45);
+
+  --scrollbar: rgba(255, 255, 255, 0.22);
+  --scrollbar-hover: rgba(255, 255, 255, 0.36);
+}
